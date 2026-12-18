@@ -1,0 +1,36 @@
+{
+  "title": "帰り道 — The Way Home",
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "_notes": "in/out are SOURCE FRAME numbers (out exclusive). trans = how this shot enters from the previous one. gain = dB applied to the clip's native ambience.",
+  "shots": [
+    {"id": "city_towers",   "src": "city",       "in": 0,   "out": 20,  "section": "city",    "trans": ["cut", 0],      "gain": -9,  "look": "day"},
+    {"id": "city_aerial",   "src": "city",       "in": 24,  "out": 64,  "section": "city",    "trans": ["cut", 0],      "gain": -9,  "look": "day"},
+    {"id": "city_crowd",    "src": "city",       "in": 72,  "out": 172, "section": "city",    "trans": ["cut", 0],      "gain": -8,  "look": "day"},
+    {"id": "street_wide",   "src": "street",     "in": 0,   "out": 30,  "section": "city",    "trans": ["cut", 0],      "gain": -9,  "look": "golden"},
+    {"id": "vending_press", "src": "street",     "in": 36,  "out": 70,  "section": "city",    "trans": ["cut", 0],      "gain": -6,  "look": "golden"},
+    {"id": "vending_can",   "src": "street",     "in": 72,  "out": 132, "section": "city",    "trans": ["cut", 0],      "gain": -5,  "look": "golden"},
+    {"id": "street_walk",   "src": "street",     "in": 144, "out": 180, "section": "city",    "trans": ["cut", 0],      "gain": -9,  "look": "golden"},
+
+    {"id": "rain_stall",    "src": "rain",       "in": 6,   "out": 83,  "section": "rain",    "trans": ["fadeblack", 18], "gain": -3, "look": "night"},
+    {"id": "rain_girl",     "src": "rain",       "in": 85,  "out": 131, "section": "rain",    "trans": ["cut", 0],      "gain": -4,  "look": "night"},
+    {"id": "rain_puddle",   "src": "rain",       "in": 133, "out": 192, "section": "rain",    "trans": ["cut", 0],      "gain": -2,  "look": "night"},
+
+    {"id": "window_fields", "src": "station",    "in": 96,  "out": 192, "section": "journey", "trans": ["dissolve", 24], "gain": -8, "look": "day"},
+    {"id": "station_arrive","src": "station",    "in": 6,   "out": 94,  "section": "journey", "trans": ["cut", 0],      "gain": -6,  "look": "day"},
+    {"id": "train_inside",  "src": "train_dusk", "in": 0,   "out": 94,  "section": "journey", "trans": ["dissolve", 16], "gain": -9, "look": "dusk"},
+    {"id": "train_outside", "src": "train_dusk", "in": 96,  "out": 192, "section": "journey", "trans": ["cut", 0],      "gain": -8,  "look": "dusk"},
+
+    {"id": "home_sky",      "src": "village",    "in": 48,  "out": 94,  "section": "home",    "trans": ["dissolve", 24], "gain": -12, "look": "warm"},
+    {"id": "home_gate",     "src": "village",    "in": 2,   "out": 46,  "section": "home",    "trans": ["cut", 0],      "gain": -11, "look": "warm"},
+    {"id": "home_mother",   "src": "village",    "in": 96,  "out": 192, "section": "home",    "trans": ["cut", 0],      "gain": -11, "look": "warm",
+     "texts": [{"kind": "sub", "t0": 2.1, "t1": 4.0, "jp": "おかえり。", "en": "Welcome home."}]},
+    {"id": "dinner_table",  "src": "dinner",     "in": 0,   "out": 47,  "section": "home",    "trans": ["dissolve", 16], "gain": -6,  "look": "warm"},
+    {"id": "dinner_hands",  "src": "dinner",     "in": 49,  "out": 180, "section": "home",    "trans": ["cut", 0],      "gain": -6,  "look": "warm"},
+
+    {"id": "night_hill",    "src": "stars",      "in": 0,   "out": 95,  "section": "stars",   "trans": ["dissolve", 30], "gain": -6, "look": "night"},
+    {"id": "milky_way",     "src": "stars",      "in": 97,  "out": 192, "section": "stars",   "trans": ["dissolve", 20], "gain": -6, "look": "night", "hold": 48,
+     "texts": [{"kind": "title", "t0": 3.5, "t1": 6.0, "jp": "帰り道", "en": "T H E    W A Y    H O M E"}]}
+  ]
+}

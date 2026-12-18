@@ -1,0 +1,43 @@
+name: Render edit
+
+on:
+  push:
+    branches: [main]
+    paths: ["edl.json", "scripts/**", ".github/workflows/render.yml"]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg, fluidsynth, soundfont, CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fluidsynth fluid-soundfont-gm fonts-noto-cjk fonts-noto-cjk-extra
+          pip install midiutil==1.2.1
+          ffmpeg -version | head -1
+          fc-match "Noto Serif CJK JP:style=Bold"; fc-match "Noto Sans CJK JP"
+
+      - name: Render
+        run: python3 scripts/build.py
+
+      - name: Preview frames
+        run: |
+          mkdir -p out/stills
+          for t in 2 9 15 22 28 34 40 46 52; do
+            ffmpeg -v error -ss $t -i out/kaerimichi_the_way_home_1080p.mp4 -frames:v 1 -vf scale=640:-1 out/stills/t$t.jpg
+          done
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of compact out/kaerimichi_the_way_home_1080p.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaerimichi-final
+          path: |
+            out/kaerimichi_the_way_home_1080p.mp4
+            out/timeline.json
+            out/stills/
+            work/score.mid
+            work/graph.txt
