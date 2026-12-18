@@ -25,12 +25,12 @@
     {"id": "home_sky",      "src": "village",    "in": 48,  "out": 94,  "section": "home",    "trans": ["dissolve", 24], "gain": -12, "look": "warm"},
     {"id": "home_gate",     "src": "village",    "in": 2,   "out": 46,  "section": "home",    "trans": ["cut", 0],      "gain": -11, "look": "warm"},
     {"id": "home_mother",   "src": "village",    "in": 96,  "out": 192, "section": "home",    "trans": ["cut", 0],      "gain": -11, "look": "warm",
-     "texts": [{"kind": "sub", "t0": 2.1, "t1": 4.0, "jp": "おかえり。", "en": "Welcome home."}]},
+     "texts": [{"kind": "sub", "t0": 1.4, "t1": 3.2, "jp": "おかえり。", "en": "Welcome home."}]},
     {"id": "dinner_table",  "src": "dinner",     "in": 0,   "out": 47,  "section": "home",    "trans": ["dissolve", 16], "gain": -6,  "look": "warm"},
     {"id": "dinner_hands",  "src": "dinner",     "in": 49,  "out": 180, "section": "home",    "trans": ["cut", 0],      "gain": -6,  "look": "warm"},
 
     {"id": "night_hill",    "src": "stars",      "in": 0,   "out": 95,  "section": "stars",   "trans": ["dissolve", 30], "gain": -6, "look": "night"},
-    {"id": "milky_way",     "src": "stars",      "in": 97,  "out": 192, "section": "stars",   "trans": ["dissolve", 20], "gain": -6, "look": "night", "hold": 48,
-     "texts": [{"kind": "title", "t0": 3.5, "t1": 6.0, "jp": "帰り道", "en": "T H E    W A Y    H O M E"}]}
+    {"id": "milky_way",     "src": "stars",      "in": 97,  "out": 192, "section": "stars",   "trans": ["dissolve", 20], "gain": -6, "look": "night", "hold": 96,
+     "texts": [{"kind": "title", "t0": 3.0, "t1": 8.0, "jp": "帰り道", "en": "T H E    W A Y    H O M E"}]}
   ]
 }
