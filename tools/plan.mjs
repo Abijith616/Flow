@@ -1,0 +1,5 @@
+// Splits the job into tasks of roughly equal cost and prints the matrix for GitHub Actions
+import fs from 'node:fs';const j=JSON.parse(fs.readFileSync('job.json'));let F=j.frames||[];if(j.mode==='video'){F=[];for(let f=j.from??0;f<(j.to??1800);f+=j.step??1)F.push(f)}
+const S=[['orbit',0],['hull',180],['entry',300],['storm',450],['landing',600],['ramp',780],['gear',870],['search',960],['print',1140],['freeze',1260],['leg',1350],['visor',1500],['black',1590],['title',1620]];const shot=f=>S.filter(s=>s[1]<=f).pop()[0];
+const cost=f=>(j.cost?.[shot(f)]??1);const n=Math.min(j.jobs??10,F.length);const tot=F.reduce((a,f)=>a+cost(f),0);const tasks=Array.from({length:n},()=>[]);let acc=0;F.forEach(f=>{tasks[Math.min(n-1,Math.floor((acc+cost(f)/2)/tot*n))].push(f);acc+=cost(f)});const T=tasks.filter(t=>t.length);
+fs.mkdirSync('out',{recursive:true});fs.writeFileSync('out/plan.json',JSON.stringify({tasks:T}));console.log('matrix='+JSON.stringify({i:T.map((_,k)=>k)}));console.log('mode='+j.mode);

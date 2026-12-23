@@ -1,0 +1,50 @@
+name: LANDFALL trailer
+on:
+  push:
+    branches: [trailer]
+    paths: [job.json]
+concurrency: {group: landfall, cancel-in-progress: true}
+permissions: {contents: write}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs: {matrix: "${{ steps.p.outputs.matrix }}", mode: "${{ steps.p.outputs.mode }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: node tools/plan.mjs | tee -a "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy: {fail-fast: false, max-parallel: 20, matrix: "${{ fromJSON(needs.plan.outputs.matrix) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci --no-audit --no-fund && node tools/plan.mjs >/dev/null
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: node tools/render.mjs ${{ matrix.i }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "part-${{ matrix.i }}", path: out/part, retention-days: 5, compression-level: 0}
+  publish:
+    needs: [plan, render]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "part-*", path: parts, merge-multiple: true}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy python3-scipy
+      - run: if [ -f audio/score.py ]; then python3 audio/score.py; fi
+      - run: bash tools/merge.sh ${{ needs.plan.outputs.mode }}
+      - if: always()
+        name: Publish to the trailer-out branch
+        run: |
+          mkdir -p pub && cp audio/report.txt pub/ 2>/dev/null || true
+          cd pub && git init -q -b trailer-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "${GITHUB_SHA}" > SHA && git add -A && git commit -q -m "Output of ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" trailer-out

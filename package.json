@@ -1,0 +1,1 @@
+{"name":"landfall","private":true,"type":"module","dependencies":{"three":"0.170.0","puppeteer-core":"26.3.0","@fontsource/anton":"^5"}}

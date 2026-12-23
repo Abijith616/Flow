@@ -1,0 +1,15 @@
+// Renders frames in headless Chrome (software WebGL). node tools/render.mjs <task-index>
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';import puppeteer from 'puppeteer-core';
+const root=path.resolve(import.meta.dirname,'..'),job=JSON.parse(fs.readFileSync(root+'/job.json')),plan=JSON.parse(fs.readFileSync(root+'/out/plan.json')),i=+process.argv[2]||0,frames=plan.tasks[i];
+const out=root+'/out/part';fs.mkdirSync(out,{recursive:true});const log=[];const say=(...a)=>{const s=a.join(' ');console.log(s);log.push(s)};
+let ff=null;if(job.mode==='video'){ff=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-framerate','60','-c:v','png','-i','-','-c:v','libx264','-preset','medium','-crf',String(job.crf??9),'-pix_fmt','yuv444p','-g','30',`${out}/c${String(i).padStart(3,'0')}.mkv`],{stdio:['pipe','inherit','inherit']})}
+const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.woff2':'font/woff2'};
+const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');if(q.method==='POST'){const c=[];q.on('data',d=>c.push(d)).on('end',async()=>{const b=Buffer.concat(c),f=u.searchParams.get('f').padStart(4,'0');if(ff){if(!ff.stdin.write(b))await new Promise(k=>ff.stdin.once('drain',k))}else fs.writeFileSync(`${out}/f${f}.png`,b);r.end('ok')});return}
+  const p=path.normalize(decodeURIComponent(u.pathname)),f=p.startsWith('/node_modules/')?root+p:root+'/web'+(p==='/'?'/index.html':p);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',types[path.extname(f)]||'application/octet-stream');r.end(b)})}).listen(0,'127.0.0.1');
+await new Promise(k=>srv.once('listening',k));
+const br=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:true,protocolTimeout:3e6,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--js-flags=--max-old-space-size=6000']});
+const page=await br.newPage();let bad=0;page.on('console',m=>{const t=m.text();if(/^soldier box/.test(t)||m.type()==='error'||m.type()==='warn'){say('['+m.type()+']',t.slice(0,1800));if(m.type()==='error')bad++}});page.on('pageerror',e=>{say('PAGEERROR',e.stack||e.message);bad++});
+await page.goto(`http://127.0.0.1:${srv.address().port}/?w=${job.w}&h=${job.h}`);await page.waitForFunction('window.READY===true',{timeout:60000}).catch(()=>say('page never became ready'));
+let fail=0;try{say('GL:',await page.evaluate(()=>boot()));
+for(const f of frames){const t=Date.now();try{const r=await page.evaluate((f,n)=>renderFrame(f,n),f,job.n);say(`frame ${f} ${r.shot} ${r.ms}ms (wall ${Date.now()-t}ms) tris ${r.tris} glerr ${r.err}`)}catch(e){fail++;say('FAILED frame',f,String(e.stack||e).slice(0,900));if(ff)break}}}catch(e){fail++;say('FATAL',e.stack)}
+await br.close().catch(()=>{});if(ff){ff.stdin.end();await new Promise(k=>ff.on('close',k))}srv.close();fs.writeFileSync(`${out}/log${String(i).padStart(3,'0')}.txt`,log.join('\n')+'\n');process.exit(fail&&job.mode==='video'?1:0);
