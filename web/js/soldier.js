@@ -13,10 +13,10 @@ function armour(src){const m=src.clone();m.side=THREE.FrontSide;m.metalness=1;m.
     float nv(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hv(i),hv(i+vec2(1.,0.)),f.x),mix(hv(i+vec2(0.,1.)),hv(i+1.),f.x),f.y);}
     vec3 scene(vec3 r){ // what the visor sees: fog, trunks, torches, then eyes. x = azimuth, y = elevation
       float az=atan(r.x,r.z),el=asin(clamp(r.y,-1.,1.));vec3 c=mix(vec3(.004,.006,.007),vec3(.030,.043,.052),smoothstep(-.35,.25,el))*(1.-.75*smoothstep(.3,1.2,el));
-      float tr=0.;for(int k=0;k<3;k++){float s=5.+float(k)*4.;float a=az*s+float(k)*3.1;float id=floor(a);float w=.18+.2*hv(vec2(id,float(k)));tr=max(tr,smoothstep(w,w-.05,abs(fract(a)-.5+.06*sin(el*9.+id)))*(1.-.22*float(k)));}c*=1.-.85*tr;
-      float alive=0.;for(int i=0;i<5;i++){float t=uVT-uDie[i];float on=t<0.?1.:(t<.10?step(.5,hv(vec2(floor(t*60.),float(i)))):0.);vec2 p=vec2(-.62+.30*float(i)+.03*sin(uVT*2.+float(i)*2.),-.03+.05*sin(float(i)*2.7)+.015*sin(uVT*3.+float(i)));vec2 q=(vec2(az,el)-p);float d=length(q);c+=on*(vec3(1.,.96,.86)*(6.*smoothstep(.030,.010,d)+.05/(1.+d*d*900.)*3.+.10*exp(-d*7.))+vec3(.5,.6,.7)*.6*exp(-abs(q.y)*60.)*exp(-abs(q.x)*4.));alive+=on;}
-      for(int i=0;i<6;i++){float fi=float(i);float o=clamp(uEyes*1.7-.12*abs(fi-2.5)-.1,0.,1.);if(o<=0.)continue;vec2 p=vec2((fi-2.5)*.17,.33-.035*pow(abs(fi-2.5),1.5));vec2 q=vec2(az,el)-p;q.x+=q.y*.25*sign(fi-2.5);float sz=.056-.007*abs(fi-2.5);float lid=smoothstep(sz*.75*o,sz*.6*o-.004,abs(q.y)+q.x*q.x*4.5*1.6);float iris=smoothstep(sz,sz*.55,length(q));float pu=smoothstep(.006,.011,abs(q.x))+smoothstep(sz*.5,sz*.62,abs(q.y));
-        c+=vec3(.80,.95,.74)*lid*iris*min(pu,1.)*2.6*(.75+.5*nv(vec2(atan(q.y,q.x)*7.,fi)))*o+vec3(.35,.45,.33)*.35*o*exp(-length(q)*13.);}
+      float tr=0.;for(int k=0;k<2;k++){float s=1.7+float(k)*1.6;float a=az*s+float(k)*3.1;float id=floor(a);float w=.08+.16*hv(vec2(id,float(k)));tr=max(tr,smoothstep(w,w-.10,abs(fract(a)-.5+.06*sin(el*9.+id)))*(1.-.22*float(k)));}c*=1.-.7*tr;
+      float alive=0.;for(int i=0;i<5;i++){float t=uVT-uDie[i];float on=t<0.?1.:(t<.10?step(.5,hv(vec2(floor(t*60.),float(i)))):0.);vec2 p=vec2(-1.15+.56*float(i)+.03*sin(uVT*2.+float(i)*2.),-.03+.05*sin(float(i)*2.7)+.015*sin(uVT*3.+float(i)));vec2 q=(vec2(az,el)-p);float d=length(q);c+=on*(vec3(1.,.96,.86)*(9.*smoothstep(.055,.02,d)+.30/(1.+d*d*500.)+.16*exp(-d*4.))+vec3(.5,.6,.7)*.6*exp(-abs(q.y)*60.)*exp(-abs(q.x)*4.));alive+=on;}
+      for(int i=0;i<6;i++){float fi=float(i);float o=clamp(uEyes*1.7-.12*abs(fi-2.5)-.1,0.,1.);if(o<=0.)continue;vec2 p=vec2((fi-2.5)*.36,.42-.035*pow(abs(fi-2.5),1.6));vec2 q=vec2(az,el)-p;q.x+=q.y*.25*sign(fi-2.5);float sz=.150-.018*abs(fi-2.5);float lid=smoothstep(sz*.75*o,sz*.6*o-.004,abs(q.y)+q.x*q.x*2.6);float iris=smoothstep(sz,sz*.55,length(q));float pu=smoothstep(.014,.026,abs(q.x))+smoothstep(sz*.5,sz*.62,abs(q.y));
+        c+=vec3(.80,.95,.74)*lid*iris*min(pu,1.)*2.6*(.75+.5*nv(vec2(atan(q.y,q.x)*7.,fi)))*o+vec3(.35,.45,.33)*.35*o*exp(-length(q)*6.);}
       return c;}`)
     .replace('#include <map_fragment>',`#include <map_fragment>
      vec3 bc=diffuseColor.rgb;gCy=smoothstep(.05,.16,min(bc.g,bc.b)-bc.r);float lu=dot(bc,vec3(.3,.5,.2));
@@ -31,17 +31,17 @@ const kit=new THREE.MeshStandardMaterial({color:0x0c0d0c,roughness:.82,metalness
 const B=(w,h,d,r=.012)=>new RoundedBoxGeometry(w,h,d,2,Math.min(r,w*.45,h*.45,d*.45));
 function add(p,geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=m.receiveShadow=true;p.add(m);return m}
 export function rifle(){const g=new THREE.Group(); // points along +Z, grip at origin
-  add(g,B(.045,.075,.34),gun,0,.03,.06);add(g,B(.05,.055,.30),gun,0,.035,.36);add(g,new THREE.CylinderGeometry(.011,.011,.30,12),gun,0,.04,.62,Math.PI/2);add(g,new THREE.CylinderGeometry(.018,.018,.12,12),gun,0,.04,.78,Math.PI/2);
+  add(g,B(.045,.075,.34),gun,0,.03,.06);add(g,B(.05,.055,.30),gun,0,.035,.36);add(g,new THREE.CylinderGeometry(.011,.011,.14,12),gun,0,.04,.56,Math.PI/2);add(g,new THREE.CylinderGeometry(.017,.017,.07,12),gun,0,.04,.62,Math.PI/2);
   add(g,B(.036,.12,.045),gun,0,-.055,-.03,.3);add(g,B(.032,.19,.062),gun,0,-.085,.15,-.18);add(g,B(.04,.1,.20),gun,0,.005,-.24);add(g,B(.03,.03,.14),gun,0,.035,-.13);
   add(g,B(.012,.014,.5,.003),gun,0,.074,.2);add(g,B(.045,.05,.09),gun,0,.105,.06);add(g,new THREE.CylinderGeometry(.022,.022,.05,16),gun,0,.112,.12,Math.PI/2);
   for(let i=0;i<9;i++)add(g,B(.054,.006,.012,.002),gun,0,.035,.24+i*.03);
-  add(g,new THREE.CylinderGeometry(.02,.017,.11,16),gun,.045,.03,.47,Math.PI/2);const lens=add(g,new THREE.CircleGeometry(.018,20),new THREE.MeshBasicMaterial({color:0}),.045,.03,.527);lens.castShadow=false;g.userData.lens=lens;return g}
+  add(g,new THREE.CylinderGeometry(.02,.017,.11,16),gun,.048,.02,.60,Math.PI/2);const lens=add(g,new THREE.CircleGeometry(.018,20),new THREE.MeshBasicMaterial({color:0}),.048,.02,.657);lens.castShadow=false;g.userData.lens=lens;return g}
 let base;
 export async function loadSoldier(){if(!base){base=await gltf('soldier.glb');let m;base.scene.traverse(o=>{if(o.isMesh){m??=armour(o.material);o.material=m;o.castShadow=o.receiveShadow=true;o.frustumCulled=false}});base.scene.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(base.scene);console.log('soldier box',JSON.stringify(b))}return base}
 const T1=V(0,0,0),T2=V(0,0,0),T3=V(0,0,0),Q1=new THREE.Quaternion,Q2=new THREE.Quaternion,Q3=new THREE.Quaternion;
 function aim(bone,child,target){bone.updateWorldMatrix(true,false);child.updateWorldMatrix(false,false);T1.setFromMatrixPosition(bone.matrixWorld);T2.setFromMatrixPosition(child.matrixWorld).sub(T1).normalize();T3.copy(target).sub(T1).normalize();Q1.setFromUnitVectors(T2,T3);bone.getWorldQuaternion(Q2);bone.parent.getWorldQuaternion(Q3).invert();bone.quaternion.copy(Q3.multiply(Q1.multiply(Q2)));bone.updateWorldMatrix(false,true)}
 export class Soldier{
-  constructor(o={}){this.root=SK.clone(base.scene);this.g=new THREE.Group();this.g.add(this.root);this.b={};this.root.traverse(x=>{if(x.isBone)this.b[x.name]=x});this.mix=new THREE.AnimationMixer(this.root);const clip=base.animations.find(a=>/walk/i.test(a.name));this.clip=clip;this.act=this.mix.clipAction(clip);this.act.play();
+  constructor(o={}){this.root=SK.clone(base.scene);this.g=new THREE.Group();this.g.add(this.root);this.root.scale.multiply(V(1.07,1,1.09));this.b={};this.root.traverse(x=>{if(x.isBone)this.b[x.name]=x});this.mix=new THREE.AnimationMixer(this.root);const clip=base.animations.find(a=>/walk/i.test(a.name));this.clip=clip;this.act=this.mix.clipAction(clip);this.act.play();
     this.phase=o.phase||0;this.pitch=o.pitch??.12;this.yaw=o.yaw||0;this.fist=0;this.head=[0,0];this.g.updateMatrixWorld(true);
     // gear is attached in world space at bind pose, then follows its bone
     const at=(bone,fn)=>{const h=new THREE.Group();this.g.add(h);fn(h);this.g.updateMatrixWorld(true);this.b[bone].attach(h)};this.mix.setTime(0);this.g.updateMatrixWorld(true);
@@ -63,7 +63,7 @@ export class Soldier{
     const inv=new THREE.Matrix4().copy(this.g.matrixWorld).invert();this.gun.position.copy(gp).applyMatrix4(inv);const lk=new THREE.Matrix4().lookAt(dir,V(0,0,0),V(0,1,0));this.gun.quaternion.copy(q).invert().multiply(new THREE.Quaternion().setFromRotationMatrix(lk));this.gun.updateMatrixWorld(true);
     const rh=V(0,-.04,-.05).applyMatrix4(this.gun.matrixWorld);let lh=V(.0,-.02,.33).applyMatrix4(this.gun.matrixWorld);if(this.fist>0){const f=V(0,0,0).setFromMatrixPosition(B.LeftArm.matrixWorld).add(L(.20,.34,.12));lh.lerp(f,this.fist)}
     this.arm('Right',rh,L(-.55,-1,-.25));this.arm('Left',lh,L(.6,-1+this.fist*.5,.1));
-    this.torchPos.set(.045,.03,.54).applyMatrix4(this.gun.matrixWorld);this.torchDir.copy(dir)}
+    this.torchPos.set(.048,.02,.69).applyMatrix4(this.gun.matrixWorld);this.torchDir.copy(dir)}
   setRest(){this.mix.setTime(0);const k=['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot','Hips'];this.rest={};// a quiet stance halfway through a step
     this.mix.setTime(this.clip.duration*.0);k.forEach(n=>this.rest[n]=this.b[n].quaternion.clone());return this}
   arm(s,t,pole){const a=this.b[s+'Arm'],f=this.b[s+'ForeArm'],h=this.b[s+'Hand'];a.updateWorldMatrix(true,true);const A=V(0,0,0).setFromMatrixPosition(a.matrixWorld),F=V(0,0,0).setFromMatrixPosition(f.matrixWorld),H=V(0,0,0).setFromMatrixPosition(h.matrixWorld);const l1=A.distanceTo(F),l2=F.distanceTo(H),D=t.clone().sub(A);const d=clamp(D.length(),.05,(l1+l2)*.995);D.normalize();const x=(l1*l1-l2*l2+d*d)/(2*d),y=Math.sqrt(Math.max(0,l1*l1-x*x));const p=pole.clone().addScaledVector(D,-pole.dot(D)).normalize();const E=A.clone().addScaledVector(D,x).addScaledVector(p,y);aim(a,f,E);aim(f,h,A.clone().addScaledVector(D,d))}

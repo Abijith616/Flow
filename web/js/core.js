@@ -31,7 +31,7 @@ class Pass{constructor(frag,uniforms,opt={}){this.m=new THREE.RawShaderMaterial(
   get u(){return this.m.uniforms} draw(r,t){r.setRenderTarget(t);r.render(this.s,this.c)}}
 const U=v=>({value:v});
 
-export const GRADE={exp:1,bloom:.10,streak:.10,vig:.45,grain:.055,ca:.0022,dist:.035,sat:1.05,con:.35,rain:0,flash:0,lift:[.004,.006,.009],shadow:[.88,1.0,1.1],high:[1.03,1,.95],streakTint:[.35,.6,1.0]};
+export const GRADE={exp:1,bloom:.10,streak:.10,vig:.45,grain:.036,ca:.0022,dist:.035,sat:1.05,con:.35,rain:0,flash:0,lift:[.004,.006,.009],shadow:[.88,1.0,1.1],high:[1.03,1,.95],streakTint:[.35,.6,1.0]};
 
 export class Film{
   constructor(canvas,W,H){
@@ -73,7 +73,7 @@ export class Film{
         const m=cam.matrixWorld.elements;cam.position.x+=m[0]*dx+m[4]*dy;cam.position.y+=m[1]*dx+m[5]*dy;cam.position.z+=m[2]*dx+m[6]*dy;cam.updateMatrixWorld();e[8]-=e[0]*dx/F;e[9]-=e[5]*dy/F}
       e[8]+=(halton(i,2)-.5)*2/W;e[9]+=(halton(i,3)-.5)*2/PH;
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-      r.setRenderTarget(this.rtS);r.setClearColor(0,1);r.clear();r.render(shot.scene,cam);
+      r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=s===0;r.setRenderTarget(this.rtS);r.setClearColor(0,1);r.clear();r.render(shot.scene,cam);
       const M=this.medium.u;M.uInvVP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).invert();M.uCam.value.copy(cam.position);M.uSeed.value=s+(Math.round(T*60)%97)*13;M.uTime.value=ts;
       if(st.clouds){const C=this.clouds.u;for(const k in st.clouds){const v=st.clouds[k];if(Array.isArray(v)&&Array.isArray(C[k].value))v.forEach((q,n)=>C[k].value[n].set(...q));else if(Array.isArray(v))C[k].value.set(...v);else C[k].value=v}this.clouds.draw(r,this.rtM)}
       else{this.setMedium(st.fog);this.medium.draw(r,this.rtM)}

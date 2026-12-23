@@ -7,7 +7,7 @@ function slab(sx,sz,oz,y,h,b=8){const g=new THREE.ExtrudeGeometry(outline(sx,sz,
 function inside(x,z,sx,sz,oz){x=Math.abs(x)/sx;z=(z-oz)/sz;let c=false;const P=[...OUT,...OUT.slice(1,-1).reverse().map(([a,b])=>[-a,b])];for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c}
 export function hullMaterial(o={}){
   const m=new THREE.MeshStandardMaterial({color:o.color??0x2b2f34,metalness:.55,roughness:.52,envMapIntensity:o.env??.6});
-  m.userData.u={uWin:{value:o.win??1},uHeat:{value:0},uHeatDir:{value:V(0,-1,-.4).normalize()},uT:{value:0}};
+  m.userData.u={uWin:{value:o.win??1},uHeat:{value:0},uHeatDir:{value:V(0,-1,-.4).normalize()},uT:{value:0},uFill:{value:V(0,0,0)}};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;varying vec3 vON;').replace('#include <begin_vertex>',`#include <begin_vertex>
       vec4 op=vec4(transformed,1.);vec3 on=normal;
@@ -16,7 +16,7 @@ export function hullMaterial(o={}){
       #endif
       vOP=op.xyz;vON=on;`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vOP;varying vec3 vON;uniform float uWin,uHeat,uT;uniform vec3 uHeatDir;
+      varying vec3 vOP;varying vec3 vON;uniform float uWin,uHeat,uT;uniform vec3 uHeatDir,uFill;
       float H(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       vec3 panel(vec2 p,float s){ // hash, seam, sub-id
         vec2 g=p/s;float row=floor(g.y);g.x+=H(vec2(row,3.))*7.;float w=mix(1.,3.,step(.6,H(vec2(row,floor(g.x/3.)))));vec2 id=vec2(floor(g.x/w),row);vec2 f=vec2(fract(g.x/w)*w,fract(g.y));
@@ -29,10 +29,11 @@ export function hullMaterial(o={}){
       float seam=max(max(s1*.75,s2*.6),s3*.4);float streak=mix(.75,1.1,H(vec2(floor(q.x*.7),1.)));
       diffuseColor.rgb*=tone*(1.-seam)*streak;roughnessFactor=clamp(roughnessFactor*mix(.7,1.35,p2.z)+seam*.3,.18,1.);`)
      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      totalEmissiveRadiance+=diffuseColor.rgb*uFill*(.35+.65*clamp(-vON.y,0.,1.));
       if(an.y<.6&&uWin>0.){vec2 g=vec2(q.x/2.1,q.y/4.2);vec2 id=floor(g);vec2 f=fract(g);float band=step(.62,H(vec2(id.y,floor(q.x/70.))));float on=step(.45,H(id))*band;
-        float a=smoothstep(.2,.3,f.x)*smoothstep(.8,.7,f.x)*smoothstep(.35,.42,f.y)*smoothstep(.72,.65,f.y);a=mix(a,.18,smoothstep(.4,1.6,fw/2.));
+        float a=smoothstep(.2,.3,f.x)*smoothstep(.8,.7,f.x)*smoothstep(.35,.42,f.y)*smoothstep(.72,.65,f.y);a=mix(a,.10,smoothstep(.4,1.6,fw/2.));
         totalEmissiveRadiance+=mix(vec3(1.,.72,.42),vec3(.65,.85,1.),step(.8,H(id+5.)))*on*a*uWin*mix(.4,1.6,H(id+2.));}
-      if(uHeat>0.){float h=pow(clamp(dot(vON,uHeatDir)*.6+.45,0.,1.),2.2);float n=H(floor(q/9.))*.3+.7*sin(q.x*.05+q.y*.03+uT*9.)*.15;h*=uHeat*(1.+n);totalEmissiveRadiance+=vec3(5.5,1.35,.22)*h*h+vec3(3.,2.2,1.4)*pow(h,6.);}`)};
+      if(uHeat>0.){float h=pow(clamp(dot(vON,uHeatDir)*.6+.45,0.,1.),2.2);float n=H(floor(q/9.))*.3+.7*sin(q.x*.05+q.y*.03+uT*9.)*.15;h*=uHeat*(1.+n);totalEmissiveRadiance+=vec3(3.4,.62,.07)*h*h+vec3(2.6,1.5,.7)*pow(h,7.);}`)};
   return m}
 export function buildShip(o={}){
   const r=rng(11),g=new THREE.Group(),mat=hullMaterial(o);

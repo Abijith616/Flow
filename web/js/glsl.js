@@ -45,15 +45,20 @@ void main(){
     float den=uDensity*exp(-max(p.y-uHeight0,0.)*uHeightK);
     if(uNoiseAmt>0.){float q=n4((p+uDrift*uTime)*uNoiseScale).r*.7+n4((p+uDrift*uTime*1.4)*uNoiseScale*3.1).r*.3; den*=mix(1.,smoothstep(.3,.72,q)*2.,uNoiseAmt);}
     vec3 li=uAmb+uMoonCol*hg(cm,.35);
-    for(int i=0;i<uNS;i++){
-      vec3 v=p-sPos[i]; float r2=max(dot(v,v),.02); vec3 vd=v/sqrt(r2);
-      float a=smoothstep(sCos[i].x,sCos[i].y,dot(vd,sDir[i]));
-      if(a>.001) li+=sCol[i]*a/r2*hg(-dot(rd,vd),.45)*shadowAt(i,p);
-    }
     for(int i=0;i<uNP;i++){vec3 v=p-pPos[i]; li+=pCol[i]/(dot(v,v)+.3)*.08;}
     float e=exp(-den*dt); S+=T*li*(1.-e); T*=e;
   }
-  // blackout beyond far for sky pixels keeps ambient haze colour
+  // torch and flood beams: equi-angular sampling, so they stay smooth right up to the lamp
+  float ext=-log(max(T,1e-4))/max(L,.01);
+  for(int i=0;i<uNS;i++){
+    vec3 q=sPos[i]-uCam; float dl=dot(q,rd); float D=max(length(q-rd*dl),.012); float ta=atan(-dl/D),tb=atan((L-dl)/D);
+    vec3 acc=vec3(0.); const int K=12;
+    for(int k=0;k<K;k++){ float u=(float(k)+fract(j+float(i)*.37))/float(K); float t=dl+D*tan(mix(ta,tb,u)); vec3 p=uCam+rd*t; vec3 vd=normalize(p-sPos[i]);
+      float a=smoothstep(sCos[i].x,sCos[i].y,dot(vd,sDir[i])); if(a<=.001)continue;
+      float den=uDensity*exp(-max(p.y-uHeight0,0.)*uHeightK); if(uNoiseAmt>0.)den*=mix(1.,smoothstep(.25,.75,n4((p+uDrift*uTime)*uNoiseScale*2.).r)*2.,uNoiseAmt);
+      acc+=a*den*hg(-dot(rd,vd),.45)*shadowAt(i,p)*exp(-ext*t); }
+    S+=min(sCol[i]*acc*(tb-ta)/D/float(K),vec3(60.));
+  }
   o=vec4(col*T+S,1.);
 }`;
 
