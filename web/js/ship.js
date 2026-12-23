@@ -33,7 +33,7 @@ export function hullMaterial(o={}){
       if(an.y<.6&&uWin>0.){vec2 g=vec2(q.x/2.1,q.y/4.2);vec2 id=floor(g);vec2 f=fract(g);float band=step(.62,H(vec2(id.y,floor(q.x/70.))));float on=step(.45,H(id))*band;
         float a=smoothstep(.2,.3,f.x)*smoothstep(.8,.7,f.x)*smoothstep(.35,.42,f.y)*smoothstep(.72,.65,f.y);a=mix(a,.10,smoothstep(.4,1.6,fw/2.));
         totalEmissiveRadiance+=mix(vec3(1.,.72,.42),vec3(.65,.85,1.),step(.8,H(id+5.)))*on*a*uWin*mix(.4,1.6,H(id+2.));}
-      if(uHeat>0.){float h=pow(clamp(dot(vON,uHeatDir)*.6+.45,0.,1.),2.2);float n=H(floor(q/9.))*.3+.7*sin(q.x*.05+q.y*.03+uT*9.)*.15;h*=uHeat*(1.+n);totalEmissiveRadiance+=vec3(3.4,.62,.07)*h*h+vec3(2.6,1.5,.7)*pow(h,7.);}`)};
+      if(uHeat>0.){float h=pow(clamp(dot(vON,uHeatDir)*.6+.45,0.,1.),2.2);float n=H(floor(q/9.))*.3+.7*sin(q.x*.05+q.y*.03+uT*9.)*.15;h*=uHeat*(1.+n)*mix(1.2,.20,smoothstep(-800.,420.,vOP.z));totalEmissiveRadiance+=vec3(3.4,.62,.07)*h*h+vec3(2.6,1.5,.7)*pow(h,7.);}`)};
   return m}
 export function buildShip(o={}){
   const r=rng(11),g=new THREE.Group(),mat=hullMaterial(o);

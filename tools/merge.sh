@@ -10,8 +10,10 @@ else
   ffmpeg -y -v error -f concat -safe 0 -i list.txt -c copy joined.mkv
   got=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 joined.mkv | tr -dc 0-9); echo "frames wanted $want got $got" | tee -a pub/log.txt; [ "$want" = "$got" ]
   fps=$(node -p "60/(require('./job.json').step??1)"); crf=$(node -p "require('./job.json').outcrf??15"); A=(); [ -f audio/stereo.wav ] && A=(-i audio/stereo.wav -c:a aac -b:a 320k -map 0:v -map 1:a)
-  ffmpeg -y -v error -r "$fps" -i joined.mkv "${A[@]}" -c:v libx264 -preset slow -crf "$crf" -pix_fmt yuv420p -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -r "$fps" -movflags +faststart -t 30 pub/LANDFALL.mp4
-  [ -f audio/surround.wav ] && ffmpeg -y -v error -i pub/LANDFALL.mp4 -i audio/surround.wav -map 0:v -map 1:a -c:v copy -c:a ac3 -b:a 640k -t 30 -movflags +faststart pub/LANDFALL_5.1.mp4
+  ffmpeg -y -v error -r "$fps" -i joined.mkv "${A[@]}" -c:v libx264 -preset slow -crf "$crf" -maxrate 60M -bufsize 120M -pix_fmt yuv420p -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -r "$fps" -movflags +faststart -t 30 pub/LANDFALL.mp4
+  ffmpeg -y -v error -i audio/surround.wav -c:a ac3 -b:a 640k -t 30 pub/surround.ac3
   ffmpeg -y -v error -i pub/LANDFALL.mp4 -vf "fps=2,scale=480:-2,tile=8x8" -frames:v 1 -q:v 3 pub/sheet.jpg
+  # GitHub refuses files over 100 MB; tools/wait.sh joins the pieces again
+  (cd pub && sha256sum LANDFALL.mp4 > LANDFALL.sha256 && split -b 90M -d LANDFALL.mp4 LANDFALL.mp4.part && rm LANDFALL.mp4)
 fi
 ls -la pub 2>/dev/null || ls -la

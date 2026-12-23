@@ -1,1 +1,1 @@
-{"mode":"video","w":960,"h":540,"n":3,"step":2,"from":0,"to":1800,"jobs":20,"crf":12,"outcrf":17,"cost":{"orbit":2,"hull":9,"entry":4,"storm":6,"landing":14,"ramp":4,"gear":14,"search":13,"print":10,"freeze":10,"leg":10,"visor":4,"black":0.4,"title":1}}
+{"mode":"video","w":1920,"h":1080,"n":8,"step":1,"from":0,"to":1800,"jobs":40,"crf":10,"outcrf":16,"cost":{"orbit":1.5,"hull":9,"entry":6,"storm":8,"landing":13,"ramp":4,"gear":11,"search":18,"print":11,"freeze":11,"leg":10,"visor":2,"black":0.4,"title":0.8}}

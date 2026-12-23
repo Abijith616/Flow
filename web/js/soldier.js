@@ -3,27 +3,30 @@ import {gltf} from './assets.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Recolours the CC0 white sci-fi soldier into matte black tactical gear with a gloss black visor
-export const VISOR={uVT:{value:0},uVisor:{value:0},uDie:{value:[9,9,9,9,9]},uEyes:{value:0},uBreath:{value:0},uBrow:{value:99}};
+export const VISOR={uVT:{value:0},uVisor:{value:0},uDie:{value:[9,9,9,9,9]},uEyes:{value:0},uBreath:{value:0},uBrow:{value:99},uHC:{value:V(0,0,0)}};
 function armour(src){const m=src.clone();m.side=THREE.FrontSide;m.metalness=1;m.roughness=1;m.envMapIntensity=1;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,VISOR);
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP2;').replace('#include <project_vertex>','#include <project_vertex>\nvWP2=(modelMatrix*vec4(transformed,1.)).xyz;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-    varying vec3 vWP2;float gCy;uniform float uVT,uVisor,uEyes,uBreath,uBrow;uniform float uDie[5];
+    varying vec3 vWP2;float gCy;uniform float uVT,uVisor,uEyes,uBreath,uBrow;uniform vec3 uHC;uniform float uDie[5];
     float hv(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     float nv(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hv(i),hv(i+vec2(1.,0.)),f.x),mix(hv(i+vec2(0.,1.)),hv(i+1.),f.x),f.y);}
     vec3 scene(vec3 r){ // what the visor sees: fog, trunks, torches, then eyes. x = azimuth, y = elevation
       float az=atan(r.x,r.z),el=asin(clamp(r.y,-1.,1.));vec3 c=mix(vec3(.004,.006,.007),vec3(.030,.043,.052),smoothstep(-.35,.25,el))*(1.-.75*smoothstep(.3,1.2,el));
       float tr=0.;for(int k=0;k<2;k++){float s=1.7+float(k)*1.6;float a=az*s+float(k)*3.1;float id=floor(a);float w=.08+.16*hv(vec2(id,float(k)));tr=max(tr,smoothstep(w,w-.10,abs(fract(a)-.5+.06*sin(el*9.+id)))*(1.-.22*float(k)));}c*=1.-.7*tr;
       float alive=0.;for(int i=0;i<5;i++){float t=uVT-uDie[i];float on=t<0.?1.:(t<.10?step(.5,hv(vec2(floor(t*60.),float(i)))):0.);vec2 p=vec2(-1.15+.56*float(i)+.03*sin(uVT*2.+float(i)*2.),-.03+.05*sin(float(i)*2.7)+.015*sin(uVT*3.+float(i)));vec2 q=(vec2(az,el)-p);q.x*=.55;float d=length(q);c+=on*(vec3(1.,.96,.86)*(9.*smoothstep(.055,.02,d)+.30/(1.+d*d*500.)+.16*exp(-d*4.))+vec3(.5,.6,.7)*.6*exp(-abs(q.y)*60.)*exp(-abs(q.x)*4.));alive+=on;}
-      for(int i=0;i<4;i++){float fi=float(i)+1.;float o=clamp(uEyes*1.7-.12*abs(fi-2.5)-.1,0.,1.);if(o<=0.)continue;vec2 p=vec2((fi-2.5)*.66,.40-.05*abs(fi-2.5));vec2 q=vec2(az,el)-p;q.x*=.42;q.x+=q.y*.25*sign(fi-2.5);float sz=.150-.018*abs(fi-2.5);float lid=smoothstep(sz*.75*o,sz*.6*o-.004,abs(q.y)+q.x*q.x*2.6);float iris=smoothstep(sz,sz*.55,length(q));float pu=smoothstep(.014,.026,abs(q.x))+smoothstep(sz*.5,sz*.62,abs(q.y));
-        c+=vec3(.80,.95,.74)*lid*iris*min(pu,1.)*2.6*(.75+.5*nv(vec2(atan(q.y,q.x)*7.,fi)))*o+vec3(.35,.45,.33)*.35*o*exp(-length(q)*6.);}
+      for(int i=0;i<4;i++){float s=(i==0||i==2)?-1.:1.;bool big=i<2;float o=clamp(uEyes*1.5-(big?0.:.45),0.,1.);if(o<=0.)continue;
+        vec2 q=vec2(az,el)-(big?vec2(s*.60,.20):vec2(s*1.20,.56));q.x*=s;q=vec2(q.x*.94+q.y*.34,q.y*.94-q.x*.34)/(big?1.25:.6);
+        float w=1.-q.x*q.x/.1296;float up=.10*w*o,lo=-.135*w*o;float lid=w>0.?(1.-smoothstep(up-.025,up,q.y))*smoothstep(lo,lo+.025,q.y):0.;
+        float r=length(q);float iris=1.-smoothstep(.12,.17,r);float pw=mix(.060,.024,o);float pu=smoothstep(pw*.5,pw,abs(q.x)+q.y*q.y*1.2);
+        c+=vec3(1.,.55,.10)*lid*pu*(.16+iris*1.5*(.6+.6*nv(vec2(atan(q.y,q.x)*9.,float(i)*3.+r*14.))))+vec3(.5,.22,.04)*.20*o*exp(-r*4.);}
       return c;}`)
     .replace('#include <map_fragment>',`#include <map_fragment>
      vec3 bc=diffuseColor.rgb;gCy=smoothstep(.05,.16,min(bc.g,bc.b)-bc.r);float lu=dot(bc,vec3(.3,.5,.2));
      vec3 gear=mix(vec3(.010,.011,.011),vec3(.050,.053,.048),smoothstep(.12,.8,lu))*(.75+.5*nv(vMapUv*240.));float scuff=smoothstep(.62,.8,nv(vMapUv*60.)*.6+nv(vMapUv*190.)*.4);gear=mix(gear,vec3(.11,.105,.095),scuff*.35);diffuseColor.rgb=mix(gear,vec3(.004),gCy);`)
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(roughnessFactor*.6+.32,.38,.8)-scuff*.08,.07,gCy);')
     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(.22,.0,gCy);')
-    .replace('#include <opaque_fragment>',`if(uVisor>0.&&gCy>.3){vec3 Vd=normalize(vWP2-cameraPosition);vec3 Nw=inverseTransformDirection(normalize(mix(normal,nonPerturbedNormal,.75)),viewMatrix);
+    .replace('#include <opaque_fragment>',`if(uVisor>0.&&gCy>.3){vec3 Vd=normalize(vWP2-cameraPosition);vec3 Nw=inverseTransformDirection(normalize(mix(normal,nonPerturbedNormal,.75)),viewMatrix);if(uBrow<50.)Nw=normalize(mix(Nw,normalize((vWP2-uHC)*vec3(1.,.8,1.)),.92));
       vec2 dq=vWP2.xy*62.;dq.y+=uVT*.35;vec2 di=floor(dq),df=fract(dq)-.5;float dr=hv(di);float dd=length(df+vec2(dr-.5,hv(di+9.)-.5)*.5);if(dr>.72){float R=.10+.16*hv(di+3.);if(dd<R)Nw=normalize(Nw+vec3((df+vec2(dr-.5,hv(di+9.)-.5)*.5)/R*.75,0.));}
       vec3 rr=reflect(Vd,Nw);rr=normalize(rr);float fr=.35+.65*pow(1.-abs(dot(Vd,Nw)),4.);outgoingLight+=scene(rr)*fr*smoothstep(.3,.85,gCy)*smoothstep(uBrow,uBrow-.022,vWP2.y)*uVisor*2.4;}\n#include <opaque_fragment>`)};
   m.customProgramCacheKey=()=>'armour';return m}
@@ -53,7 +56,7 @@ export class Soldier{
     at('Head',h=>{add(h,B(.035,.05,.10,.01),gun,hd.x+.125,hd.y+.13,hd.z+.0);add(h,B(.05,.035,.05,.01),gun,hd.x,hd.y+.275,hd.z+.06)});
     this.gun=rifle();this.g.add(this.gun);this.torchPos=V(0,0,0);this.torchDir=V(0,0,1)}
   // phaseT: walk clock. rest: 0 walking .. 1 standing
-  pose(t,o={}){const d=this.clip.duration,moving=o.walk??1;const w=this.phase*d+t*(o.rate??1);this.mix.setTime(((w%d)+d)%d);
+  pose(t,o={}){const d=this.clip.duration,moving=o.walk??1;const w=this.phase*d+t*(o.rate??1);if(this.clean)for(const n in this.clean)this.b[n].quaternion.copy(this.clean[n]);this.mix.setTime(((w%d)+d)%d);this.clean??={};for(const n in this.b)(this.clean[n]??=new THREE.Quaternion).copy(this.b[n].quaternion);
     const B=this.b,br=Math.sin(t*2.1+this.phase*9)*.012;
     if(moving<1){for(const n of['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot','Hips'])if(this.rest)B[n].quaternion.slerp(this.rest[n],1-moving)}
     B.Spine02.rotateX(.10+(o.crouch||0)*.25);B.Head.rotateY(this.head[0]);B.Head.rotateX(this.head[1]-.04);

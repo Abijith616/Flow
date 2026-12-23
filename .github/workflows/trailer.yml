@@ -14,10 +14,27 @@ jobs:
       - uses: actions/checkout@v4
       - id: p
         run: node tools/plan.mjs | tee -a "$GITHUB_OUTPUT"
-  render:
-    needs: plan
+  check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci --no-audit --no-fund && node tools/plan.mjs >/dev/null
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: node tools/render.mjs check
+      - if: always()
+        name: Publish the check frames
+        run: |
+          mkdir -p pub out/part && for f in out/part/f*.png; do ffmpeg -y -v error -i "$f" -q:v 2 "pub/$(basename "${f%.png}").jpg"; done; cat out/part/log*.txt > pub/log.txt || true
+          cd pub && git init -q -b trailer-check && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "${GITHUB_SHA}" > SHA && git add -A && git commit -q -m "Check of ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" trailer-check
+  render:
+    needs: [plan, check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
     strategy: {fail-fast: false, max-parallel: 20, matrix: "${{ fromJSON(needs.plan.outputs.matrix) }}"}
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +48,7 @@ jobs:
         with: {name: "part-${{ matrix.i }}", path: out/part, retention-days: 5, compression-level: 0}
   publish:
     needs: [plan, render]
-    if: always() && needs.plan.result == 'success'
+    if: always() && needs.plan.result == 'success' && needs.render.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
