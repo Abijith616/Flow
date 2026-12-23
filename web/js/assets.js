@@ -38,7 +38,7 @@ const vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let u=x-i,v=z-j;u=u*u*(3-
 export const ground=(x,z)=>(vn(x*.045,z*.045)-.5)*1.5+(vn(x*.21,z*.21)-.5)*.4+(vn(x*.9,z*.9)-.5)*.08;
 export function trunkGeo(o){ // tapering, twisted trunk with buttress roots and knots
   const{h=22,r=.45,flare=2.4,seed=1,seg=22,rows=26,knee=0,lean=.5}=o,R=rng(seed),n=3+Math.floor(R()*4),ph=R()*7,g=new THREE.CylinderGeometry(1,1,h,seg,rows,true);g.translate(0,h/2,0);const p=g.attributes.position,uv=g.attributes.uv,c=V(0,0,0);
-  for(let i=0;i<p.count;i++){c.fromBufferAttribute(p,i);const y=c.y/h,a=Math.atan2(c.z,c.x);let k=r*(1-y*.62);const f=Math.exp(-c.y/(r*2.6));
+  for(let i=0;i<p.count;i++){c.fromBufferAttribute(p,i);const y=c.y/h,a=Math.atan2(c.z,c.x);let k=r*(1-y*(o.tip??.62));const f=Math.exp(-c.y/(r*2.6));
     k*=1+f*(flare-1)*(.35+.65*Math.pow(Math.abs(Math.cos(a*n*.5+ph+y*2)),1.6));k*=1+.10*Math.sin(a*3+c.y*.9+ph)+.07*Math.sin(a*7-c.y*1.7)+.05*Math.sin(c.y*2.9+a*2);
     if(knee)k*=1+.42*Math.exp(-Math.pow((c.y-knee)/(r*1.1),2))*(.8+.2*Math.sin(a*5));
     p.setXYZ(i,Math.cos(a)*k+Math.sin(y*2.2+ph)*lean*y*2,c.y,Math.sin(a)*k+Math.cos(y*1.7+ph)*lean*y*2);uv.setXY(i,uv.getX(i)*Math.max(1,Math.round(r*3)),c.y/ (r*6.28/Math.max(1,Math.round(r*3))))}

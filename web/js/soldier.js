@@ -3,19 +3,19 @@ import {gltf} from './assets.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // Recolours the CC0 white sci-fi soldier into matte black tactical gear with a gloss black visor
-export const VISOR={uVT:{value:0},uVisor:{value:0},uDie:{value:[9,9,9,9,9]},uEyes:{value:0},uBreath:{value:0}};
+export const VISOR={uVT:{value:0},uVisor:{value:0},uDie:{value:[9,9,9,9,9]},uEyes:{value:0},uBreath:{value:0},uBrow:{value:99}};
 function armour(src){const m=src.clone();m.side=THREE.FrontSide;m.metalness=1;m.roughness=1;m.envMapIntensity=1;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,VISOR);
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP2;').replace('#include <project_vertex>','#include <project_vertex>\nvWP2=(modelMatrix*vec4(transformed,1.)).xyz;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-    varying vec3 vWP2;float gCy;uniform float uVT,uVisor,uEyes,uBreath;uniform float uDie[5];
+    varying vec3 vWP2;float gCy;uniform float uVT,uVisor,uEyes,uBreath,uBrow;uniform float uDie[5];
     float hv(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     float nv(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hv(i),hv(i+vec2(1.,0.)),f.x),mix(hv(i+vec2(0.,1.)),hv(i+1.),f.x),f.y);}
     vec3 scene(vec3 r){ // what the visor sees: fog, trunks, torches, then eyes. x = azimuth, y = elevation
       float az=atan(r.x,r.z),el=asin(clamp(r.y,-1.,1.));vec3 c=mix(vec3(.004,.006,.007),vec3(.030,.043,.052),smoothstep(-.35,.25,el))*(1.-.75*smoothstep(.3,1.2,el));
       float tr=0.;for(int k=0;k<2;k++){float s=1.7+float(k)*1.6;float a=az*s+float(k)*3.1;float id=floor(a);float w=.08+.16*hv(vec2(id,float(k)));tr=max(tr,smoothstep(w,w-.10,abs(fract(a)-.5+.06*sin(el*9.+id)))*(1.-.22*float(k)));}c*=1.-.7*tr;
-      float alive=0.;for(int i=0;i<5;i++){float t=uVT-uDie[i];float on=t<0.?1.:(t<.10?step(.5,hv(vec2(floor(t*60.),float(i)))):0.);vec2 p=vec2(-1.15+.56*float(i)+.03*sin(uVT*2.+float(i)*2.),-.03+.05*sin(float(i)*2.7)+.015*sin(uVT*3.+float(i)));vec2 q=(vec2(az,el)-p);float d=length(q);c+=on*(vec3(1.,.96,.86)*(9.*smoothstep(.055,.02,d)+.30/(1.+d*d*500.)+.16*exp(-d*4.))+vec3(.5,.6,.7)*.6*exp(-abs(q.y)*60.)*exp(-abs(q.x)*4.));alive+=on;}
-      for(int i=0;i<6;i++){float fi=float(i);float o=clamp(uEyes*1.7-.12*abs(fi-2.5)-.1,0.,1.);if(o<=0.)continue;vec2 p=vec2((fi-2.5)*.36,.42-.035*pow(abs(fi-2.5),1.6));vec2 q=vec2(az,el)-p;q.x+=q.y*.25*sign(fi-2.5);float sz=.150-.018*abs(fi-2.5);float lid=smoothstep(sz*.75*o,sz*.6*o-.004,abs(q.y)+q.x*q.x*2.6);float iris=smoothstep(sz,sz*.55,length(q));float pu=smoothstep(.014,.026,abs(q.x))+smoothstep(sz*.5,sz*.62,abs(q.y));
+      float alive=0.;for(int i=0;i<5;i++){float t=uVT-uDie[i];float on=t<0.?1.:(t<.10?step(.5,hv(vec2(floor(t*60.),float(i)))):0.);vec2 p=vec2(-1.15+.56*float(i)+.03*sin(uVT*2.+float(i)*2.),-.03+.05*sin(float(i)*2.7)+.015*sin(uVT*3.+float(i)));vec2 q=(vec2(az,el)-p);q.x*=.55;float d=length(q);c+=on*(vec3(1.,.96,.86)*(9.*smoothstep(.055,.02,d)+.30/(1.+d*d*500.)+.16*exp(-d*4.))+vec3(.5,.6,.7)*.6*exp(-abs(q.y)*60.)*exp(-abs(q.x)*4.));alive+=on;}
+      for(int i=0;i<4;i++){float fi=float(i)+1.;float o=clamp(uEyes*1.7-.12*abs(fi-2.5)-.1,0.,1.);if(o<=0.)continue;vec2 p=vec2((fi-2.5)*.66,.40-.05*abs(fi-2.5));vec2 q=vec2(az,el)-p;q.x*=.42;q.x+=q.y*.25*sign(fi-2.5);float sz=.150-.018*abs(fi-2.5);float lid=smoothstep(sz*.75*o,sz*.6*o-.004,abs(q.y)+q.x*q.x*2.6);float iris=smoothstep(sz,sz*.55,length(q));float pu=smoothstep(.014,.026,abs(q.x))+smoothstep(sz*.5,sz*.62,abs(q.y));
         c+=vec3(.80,.95,.74)*lid*iris*min(pu,1.)*2.6*(.75+.5*nv(vec2(atan(q.y,q.x)*7.,fi)))*o+vec3(.35,.45,.33)*.35*o*exp(-length(q)*6.);}
       return c;}`)
     .replace('#include <map_fragment>',`#include <map_fragment>
@@ -25,7 +25,7 @@ function armour(src){const m=src.clone();m.side=THREE.FrontSide;m.metalness=1;m.
     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(.22,.0,gCy);')
     .replace('#include <opaque_fragment>',`if(uVisor>0.&&gCy>.3){vec3 Vd=normalize(vWP2-cameraPosition);vec3 Nw=inverseTransformDirection(normalize(mix(normal,nonPerturbedNormal,.75)),viewMatrix);
       vec2 dq=vWP2.xy*62.;dq.y+=uVT*.35;vec2 di=floor(dq),df=fract(dq)-.5;float dr=hv(di);float dd=length(df+vec2(dr-.5,hv(di+9.)-.5)*.5);if(dr>.72){float R=.10+.16*hv(di+3.);if(dd<R)Nw=normalize(Nw+vec3((df+vec2(dr-.5,hv(di+9.)-.5)*.5)/R*.75,0.));}
-      vec3 rr=reflect(Vd,Nw);float fr=.35+.65*pow(1.-abs(dot(Vd,Nw)),4.);outgoingLight+=scene(rr)*fr*gCy*uVisor*2.4;}\n#include <opaque_fragment>`)};
+      vec3 rr=reflect(Vd,Nw);rr=normalize(rr);float fr=.35+.65*pow(1.-abs(dot(Vd,Nw)),4.);outgoingLight+=scene(rr)*fr*smoothstep(.3,.85,gCy)*smoothstep(uBrow,uBrow-.022,vWP2.y)*uVisor*2.4;}\n#include <opaque_fragment>`)};
   m.customProgramCacheKey=()=>'armour';return m}
 const kit=new THREE.MeshStandardMaterial({color:0x0c0d0c,roughness:.82,metalness:0}),gun=new THREE.MeshStandardMaterial({color:0x101112,roughness:.42,metalness:.75}),strap=new THREE.MeshStandardMaterial({color:0x15160f,roughness:.95});
 const B=(w,h,d,r=.012)=>new RoundedBoxGeometry(w,h,d,2,Math.min(r,w*.45,h*.45,d*.45));
