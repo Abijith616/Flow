@@ -1,0 +1,33 @@
+GL: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+frame 75 orbit 1433ms (wall 1544ms) tris 306628 glerr 0
+frame 140 orbit 426ms (wall 427ms) tris 306948 glerr 0
+frame 240 hull 5326ms (wall 5416ms) tris 1101980 glerr 0
+frame 340 entry 3059ms (wall 3118ms) tris 498972 glerr 0
+frame 430 entry 1513ms (wall 1514ms) tris 498812 glerr 0
+frame 465 storm 3296ms (wall 3349ms) tris 642148 glerr 0
+frame 510 storm 2460ms (wall 2461ms) tris 642796 glerr 0
+frame 570 storm 2592ms (wall 2593ms) tris 643268 glerr 0
+frame 590 storm 2563ms (wall 2564ms) tris 643268 glerr 0
+frame 625 landing 14052ms (wall 15117ms) tris 23029242 glerr 0
+frame 690 landing 9353ms (wall 9354ms) tris 22960186 glerr 0
+frame 765 landing 9187ms (wall 9187ms) tris 22897258 glerr 0
+[log] soldier box {"isBox3":true,"min":{"x":-0.5506071510657908,"y":6.204168413355243e-8,"z":-0.17683511426950366},"max":{"x":0.550607811680138,"y":1.8500003781313594,"z":0.17672316429181173}}
+frame 790 ramp 4346ms (wall 4617ms) tris 1542780 glerr 0
+frame 830 ramp 1630ms (wall 1631ms) tris 1542780 glerr 0
+frame 860 ramp 1594ms (wall 1595ms) tris 1542780 glerr 0
+frame 880 gear 10338ms (wall 10500ms) tris 14903711 glerr 0
+frame 915 gear 6658ms (wall 6659ms) tris 14879471 glerr 0
+frame 948 gear 6362ms (wall 6363ms) tris 14871959 glerr 0
+frame 1000 search 14406ms (wall 14640ms) tris 30404816 glerr 0
+frame 1100 search 10375ms (wall 10377ms) tris 30403016 glerr 0
+frame 1145 print 9519ms (wall 9996ms) tris 22014048 glerr 0
+frame 1180 print 7093ms (wall 7094ms) tris 22024896 glerr 0
+frame 1230 print 7108ms (wall 7109ms) tris 22046156 glerr 0
+frame 1290 freeze 12982ms (wall 13280ms) tris 24980007 glerr 0
+frame 1340 freeze 8911ms (wall 8912ms) tris 24980007 glerr 0
+frame 1400 leg 9783ms (wall 10013ms) tris 17473062 glerr 0
+frame 1480 leg 6406ms (wall 6407ms) tris 17547982 glerr 0
+frame 1510 visor 2074ms (wall 2120ms) tris 286426 glerr 0
+frame 1560 visor 715ms (wall 716ms) tris 281626 glerr 0
+frame 1585 visor 698ms (wall 699ms) tris 281626 glerr 0
+frame 1700 title 798ms (wall 805ms) tris 3620 glerr 0
